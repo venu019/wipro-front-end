@@ -1,14 +1,21 @@
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 
 const KitchenPage = () => {
   const [orders, setOrders] = useState([]);
+  const baseUrl = "http://localhost:9002/api";
 
+  // Load active orders from backend
   useEffect(() => {
-    const storedOrders = JSON.parse(localStorage.getItem("orders")) || [];
-    const kitchenOrders = storedOrders.filter(
-      (order) => order.status !== "Served" && order.status !== "Cancelled"
-    );
-    setOrders(kitchenOrders);
+    axios.get(`${baseUrl}/orders`)
+      .then(response => {
+        // Filter orders that are NOT served or cancelled
+        const kitchenOrders = response.data.filter(
+          order => order.status !== "Served" && order.status !== "Cancelled"
+        );
+        setOrders(kitchenOrders);
+      })
+      .catch(err => console.error("Failed to load kitchen orders:", err));
   }, []);
 
   const statusOptions = [
@@ -19,17 +26,17 @@ const KitchenPage = () => {
     { value: "Cancelled", label: "Cancelled" },
   ];
 
+  // Update order status in backend and locally
   const handleStatusChange = (orderId, newStatus) => {
-    let storedOrders = JSON.parse(localStorage.getItem("orders")) || [];
-    const updatedOrders = storedOrders.map((order) => {
-      if (order.id === orderId) {
-        return { ...order, status: newStatus };
-      }
-      return order;
-    });
-    localStorage.setItem("orders", JSON.stringify(updatedOrders));
-    // Refresh filtered kitchen orders for display
-    setOrders(updatedOrders.filter((o) => o.status !== "Served" && o.status !== "Cancelled"));
+    axios.put(`${baseUrl}/orders/${orderId}/status?status=${newStatus}`)
+      .then(response => {
+        setOrders(prevOrders =>
+          prevOrders
+            .map(order => (order.id === orderId ? response.data : order))
+            .filter(order => order.status !== "Served" && order.status !== "Cancelled")
+        );
+      })
+      .catch(err => console.error("Failed to update order status:", err));
   };
 
   return (
@@ -39,17 +46,16 @@ const KitchenPage = () => {
       {orders.length === 0 ? (
         <p className="text-center text-muted">No active orders to prepare.</p>
       ) : (
-        orders.map((order) => (
+        orders.map(order => (
           <div key={order.id} className="card mb-4 shadow-sm">
             <div className="card-header d-flex justify-content-between align-items-center">
               <h5 className="mb-0">Order #{order.id}</h5>
-              {/* Status dropdown */}
               <select
                 className="form-select w-auto"
                 value={order.status}
-                onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                onChange={e => handleStatusChange(order.id, e.target.value)}
               >
-                {statusOptions.map((opt) => (
+                {statusOptions.map(opt => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
                   </option>
@@ -66,12 +72,12 @@ const KitchenPage = () => {
                     <div>
                       <strong>{item.name}</strong> &times; {item.quantity}
                     </div>
-                    <div>₹{item.price * item.quantity}</div>
+                    <div>₹{(item.price * item.quantity).toFixed(2)}</div>
                   </li>
                 ))}
               </ul>
               <div className="d-flex justify-content-between align-items-center">
-                <h6>Total: ₹{order.total}</h6>
+                <h6>Total: ₹{order.total.toFixed(2)}</h6>
               </div>
             </div>
           </div>

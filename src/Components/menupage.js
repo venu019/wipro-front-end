@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 
 const MenuPage = () => {
   const [items, setItems] = useState([]);
+  const baseUrl = "http://localhost:9001/api";
 
-  // Fetch items from localStorage
   useEffect(() => {
-    const storedItems = JSON.parse(localStorage.getItem("menuItems")) || [];
-    setItems(storedItems);
+    axios.get(`${baseUrl}/menu`)
+      .then(response => setItems(response.data))
+      .catch(err => console.error("Failed to load menu items:", err));
   }, []);
 
   // Group items category-wise
@@ -16,20 +18,15 @@ const MenuPage = () => {
     return acc;
   }, {});
 
-  // Handle Add To Cart
+  // Add to cart using localStorage
   const handleAddToCart = (item) => {
     let cart = JSON.parse(localStorage.getItem("cartItems")) || [];
-
-    const index = cart.findIndex((i) => i.name === item.name); // unique by name
-
+    const index = cart.findIndex(i => i.name === item.name);
     if (index !== -1) {
-      // Increase qty if item already in cart
       cart[index].quantity += 1;
     } else {
-      // Add new item with quantity 1
       cart.push({ ...item, quantity: 1 });
     }
-
     localStorage.setItem("cartItems", JSON.stringify(cart));
     alert(`"${item.name}" added to cart!`);
   };
@@ -58,42 +55,11 @@ const MenuPage = () => {
 
       <h2 className="text-center mb-5 layered-title">Our Delicious Menu</h2>
 
-      {/* Posters Section: Add more visual interest */}
-      <section className="mb-5">
-        <div className="row g-4">
-          <div className="col-md-4">
-            <img
-              src="https://www.shutterstock.com/image-photo/dum-handi-chicken-biryani-prepared-600nw-1995758045.jpg"
-              alt="Combo Offer Poster"
-              className="img-fluid rounded shadow-sm poster-img"
-            />
-            <p className="text-center mt-2 fw-semibold">Combo Offer: Family Feast</p>
-          </div>
-          <div className="col-md-4">
-            <img
-              src="https://static-www.adweek.com/wp-content/uploads/2020/05/popeyes-brand-refresh-PAGE-2020.jpg?w=1140"
-              alt="New Menu Poster"
-              className="img-fluid rounded shadow-sm poster-img"
-            />
-            <p className="text-center mt-2 fw-semibold">Introducing New Flavors</p>
-          </div>
-          <div className="col-md-4">
-            <img
-              src="https://cdn.prod.website-files.com/62e81a6c2171bd40143e605c/66cde31663692d1085f7bc02_pe23651_Popeyes_WingsxFootball_PRKeyVisual_SweetNSmokey_Unpriced_EL_1920x1080.jpg"
-              alt="Special Wings Offer"
-              className="img-fluid rounded shadow-sm poster-img"
-            />
-            <p className="text-center mt-2 fw-semibold">Special Wings Offer</p>
-          </div>
-        </div>
-      </section>
-
       {Object.keys(groupedItems).length === 0 ? (
         <p className="text-center text-muted">No menu items available</p>
       ) : (
-        Object.keys(groupedItems).map((category) => (
+        Object.keys(groupedItems).map(category => (
           <div key={category} className="mb-5">
-            {/* Stylish Category Title */}
             <div className="category-title my-4">
               <h3>{category}</h3>
               <span className="title-layer">{category}</span>
@@ -104,11 +70,7 @@ const MenuPage = () => {
                 const isOutOfStock = parseInt(item.qty) === 0;
                 return (
                   <div key={idx} className="col-md-2 col-sm-6">
-                    <div
-                      className={`card h-100 shadow-sm food-card ${
-                        isOutOfStock ? "out-of-stock" : ""
-                      }`}
-                    >
+                    <div className={`card h-100 shadow-sm food-card ${isOutOfStock ? "out-of-stock" : ""}`}>
                       <img
                         src={item.img}
                         className="card-img-top"
@@ -117,13 +79,11 @@ const MenuPage = () => {
                       />
                       <div className="card-body d-flex flex-column text-center">
                         <h6 className="fw-bold">{item.name}</h6>
-                        <p className="small text-muted">{item.desc}</p>
+                        <p className="small text-muted">
+                          {item.description ? item.description : "No description available."}
+                        </p>
                         <p>
-                          <span
-                            className={`badge ${
-                              item.type === "veg" ? "bg-success" : "bg-danger"
-                            }`}
-                          >
+                          <span className={`badge ${item.type === "veg" ? "bg-success" : "bg-danger"}`}>
                             {item.type}
                           </span>
                           <span className="fw-bold"> &nbsp; ₹{item.price}</span>
