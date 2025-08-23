@@ -9,7 +9,6 @@ const KitchenPage = () => {
   useEffect(() => {
     axios.get(`${baseUrl}/orders`)
       .then(response => {
-        // Filter orders that are NOT served or cancelled
         const kitchenOrders = response.data.filter(
           order => order.status !== "Served" && order.status !== "Cancelled"
         );
@@ -26,7 +25,6 @@ const KitchenPage = () => {
     { value: "Cancelled", label: "Cancelled" },
   ];
 
-  // Update order status in backend and locally
   const handleStatusChange = (orderId, newStatus) => {
     axios.put(`${baseUrl}/orders/${orderId}/status?status=${newStatus}`)
       .then(response => {
@@ -39,49 +37,63 @@ const KitchenPage = () => {
       .catch(err => console.error("Failed to update order status:", err));
   };
 
+  // UI Rendering
   return (
-    <div className="container py-5" style={{ height: "400px" }}>
+    <div className="container py-5">
       <h2 className="text-center text-orange fw-bold mb-4">👩‍🍳 Kitchen Orders to Prepare</h2>
 
       {orders.length === 0 ? (
         <p className="text-center text-muted">No active orders to prepare.</p>
       ) : (
-        orders.map(order => (
-          <div key={order.id} className="card mb-4 shadow-sm">
-            <div className="card-header d-flex justify-content-between align-items-center">
-              <h5 className="mb-0">Order #{order.id}</h5>
-              <select
-                className="form-select w-auto"
-                value={order.status}
-                onChange={e => handleStatusChange(order.id, e.target.value)}
-              >
-                {statusOptions.map(opt => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="card-body">
-              <ul className="list-group mb-3">
-                {order.items.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="list-group-item d-flex justify-content-between align-items-center"
+        <div className="row g-4">
+          {orders.map(order => (
+            <div key={order.id} className="col-lg-6">
+              <div className="card mb-4 shadow-sm rounded-4 h-100">
+                <div className="card-header d-flex justify-content-between align-items-center bg-light border-0">
+                  <div className="fw-bold">
+                    Order <span className="text-orange">#{order.id}</span>
+                  </div>
+                  <select
+                    className="form-select w-auto"
+                    value={order.status}
+                    onChange={e => handleStatusChange(order.id, e.target.value)}
+                    aria-label="Order Status"
                   >
-                    <div>
-                      <strong>{item.name}</strong> &times; {item.quantity}
-                    </div>
-                    <div>₹{(item.price * item.quantity).toFixed(2)}</div>
-                  </li>
-                ))}
-              </ul>
-              <div className="d-flex justify-content-between align-items-center">
-                <h6>Total: ₹{order.total.toFixed(2)}</h6>
+                    {statusOptions.map(opt => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="card-body">
+                  <table className="table mb-4 table-sm">
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th className="text-center">Qty</th>
+                        <th className="text-end">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {order.items.map((item, idx) => (
+                        <tr key={idx}>
+                          <td>{item.name}</td>
+                          <td className="text-center">{item.quantity}</td>
+                          <td className="text-end">₹{(item.price * item.quantity).toFixed(2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div className="d-flex justify-content-between align-items-center">
+                    <span className="badge bg-info text-dark px-3 py-2 fw-semibold">{order.status}</span>
+                    <h6 className="mb-0 fw-bold text-orange">Total: ₹{order.total.toFixed(2)}</h6>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        ))
+          ))}
+        </div>
       )}
 
       <style>{`
@@ -97,6 +109,15 @@ const KitchenPage = () => {
         .btn-orange:hover {
           background-color: #e85b00;
           color: white;
+        }
+        .card-header {
+          border-bottom: 1px solid #eee;
+        }
+        .rounded-4 {
+          border-radius: 1.25rem !important;
+        }
+        .table-sm > :not(caption) > * > * {
+          padding: 0.4rem 0.7rem;
         }
       `}</style>
     </div>

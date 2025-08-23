@@ -7,9 +7,9 @@ const Footer = () => {
         <div className="row gy-4">
           {/* Brand and About */}
           <div className="col-md-4">
-            <h4 className="fw-bold text-warning mb-3">🍴 Foodie Haven</h4>
+            <h4 className="fw-bold text-warning mb-3">🍴 Popoyes</h4>
             <p className="small">
-              Experience authentic flavors crafted with passion. At Foodie Haven,
+              Experience authentic flavors crafted with passion. At Popoyes,
               every bite is a journey into taste and tradition.
             </p>
             <div className="d-flex gap-3 mt-3">
@@ -45,7 +45,7 @@ const Footer = () => {
             <h5 className="fw-bold text-warning">Contact Us</h5>
             <p className="small mb-1"><i className="bi bi-geo-alt-fill text-warning me-2"></i>123 Food Street, Hyderabad</p>
             <p className="small mb-1"><i className="bi bi-telephone-fill text-warning me-2"></i>+91 98765 43210</p>
-            <p className="small"><i className="bi bi-envelope-fill text-warning me-2"></i>info@foodiehaven.com</p>
+            <p className="small"><i className="bi bi-envelope-fill text-warning me-2"></i>info@Popoyes.com</p>
           </div>
 
           {/* Newsletter */}
@@ -78,8 +78,8 @@ const Footer = () => {
         {/* Bottom Section */}
         <div className="row text-center">
           <div className="col-12 small">
-            &copy; {new Date().getFullYear()} <span className="text-warning">Foodie Haven</span>. 
-            All Rights Reserved. | Made with ❤️ for food lovers.
+            &copy; {new Date().getFullYear()} <span className="text-warning">Popoyes</span>. 
+            All Rights Reserved. | Made for food lovers.
           </div>
         </div>
       </div>
@@ -93,5 +93,4 @@ const Footer = () => {
     </footer>
   );
 };
-
 export default Footer;
